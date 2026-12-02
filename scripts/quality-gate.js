@@ -43,7 +43,7 @@
  */
 
 import { appendFileSync } from 'fs';
-import { execSync } from 'child_process';
+import { execSync, spawnSync } from 'child_process';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { resolveChangedFiles, evaluateTriggers, resolveTargetedTests } from './smart-gate-core.js';
