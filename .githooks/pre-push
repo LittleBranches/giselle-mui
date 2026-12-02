@@ -27,4 +27,15 @@ if [ -z "$NODE" ]; then
   echo "pre-push: node not found — skipping quality gate. Install Node.js or run: npm run check:verify"
   exit 0
 fi
+# Pass stamp: git feeds the refs being pushed on stdin. When every pushed tree already passed the gate
+# (same content, same gate, node and lockfile) skip it. A green run on a clean tree writes the stamp.
+SHAS=""
+while read -r _lref lsha _rref _rsha; do
+  SHAS="$SHAS $lsha"
+done
+# shellcheck disable=SC2086
+if [ -n "$SHAS" ] && "$NODE" scripts/gate-stamp.mjs check $SHAS; then
+  echo "pre-push: quality gate skipped — this exact content already passed it (pass stamp)."
+  exit 0
+fi
 "$NODE" scripts/quality-gate.js --verify --smart --storybook

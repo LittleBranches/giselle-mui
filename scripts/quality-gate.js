@@ -43,7 +43,7 @@
  */
 
 import { appendFileSync } from 'fs';
-import { execSync } from 'child_process';
+import { execSync, spawnSync } from 'child_process';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { resolveChangedFiles, evaluateTriggers, resolveTargetedTests } from './smart-gate-core.js';
@@ -293,6 +293,16 @@ console.log('══════════════════════�
 
 if (failures.length === 0) {
   console.log(' ✅  All checks passed');
+  // Record the pass for this exact committed tree (gate-stamp.mjs refuses a dirty tree). Only an
+  // unnarrowed run with the Storybook build writes the full stamp. Not after --fix, not in CI.
+  if (!FIX_MODE && !IS_CI) {
+    const fullRun = !RUN_SMART && INCLUDE_STORYBOOK;
+    spawnSync(
+      process.execPath,
+      [path.join(appDir, 'scripts/gate-stamp.mjs'), 'write', ...(fullRun ? ['--full'] : [])],
+      { cwd: appDir, stdio: 'inherit' }
+    );
+  }
   console.log('══════════════════════════════════════════════════════════');
   process.exit(0);
 } else {

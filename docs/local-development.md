@@ -167,3 +167,12 @@ yalc add @littlebranches/giselle-mui
 `yalc` copies the built dist into the consumer's `node_modules` as real files — no
 symlink, no junction, one `node_modules` tree. Turbopack works, MUI contexts are shared,
 no webpack config hacks needed.
+
+## Pass stamp and the full gate
+
+A green gate run on a clean working tree records a pass stamp for the exact committed tree (`scripts/gate-stamp.mjs`, stored in `.git/quality-gate-stamps/`; keyed on the tree, the gate files listed under `gateStamp` in `package.json`, the node major and the lockfile). The pre-push hook skips the gate for a tree that already has one. Two tiers:
+
+- Fast: the pre-push hook (`npm run gate:fast`, smart mode) on every push.
+- Full: once per pull request, before it is opened. `npm run gate:full:status` prints one line and exits 0 when the branch tip's tree has the full stamp; `npm run gate:full` runs `check:verify:full` when it is missing. Any new commit needs a new full run.
+
+`scripts/gate-stamp.mjs` is a synced copy; do not edit it here.

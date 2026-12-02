@@ -44,6 +44,19 @@
     "LICENSE"
   ],
   "sideEffects": false,
+  "gateStamp": {
+    "gateFiles": [
+      "scripts",
+      "package.json",
+      "tsconfig.json",
+      "eslint.config.mjs",
+      "prettier.config.mjs",
+      "vitest.config.ts",
+      "tsup.config.ts",
+      ".githooks/pre-push"
+    ],
+    "fullCommand": "npm run check:verify:full"
+  },
   "scripts": {
     "prebuild": "node -e \"require('fs').rmSync('dist', {recursive:true,force:true})\"",
     "build": "tsup",
@@ -63,6 +76,9 @@
     "check:verify:fast": "node scripts/quality-gate.js --verify --no-storybook",
     "check:verify:smart": "node scripts/quality-gate.js --verify --smart --storybook",
     "check:verify:full": "node scripts/quality-gate.js --verify --storybook",
+    "gate:fast": "node scripts/quality-gate.js --verify --smart --storybook",
+    "gate:full": "node scripts/gate-stamp.mjs ensure",
+    "gate:full:status": "node scripts/gate-stamp.mjs status",
     "clean": "rm -rf dist storybook-static",
     "changeset": "changeset",
     "version": "changeset version",
